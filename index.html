@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="A clean, interactive Resume Builder — fill in your details and download a PDF instantly."
+    />
+    <title>Resume Builder</title>
+    <link rel="stylesheet" href="style.css" />
+    <!-- Google Fonts: Inter for UI, Lora for resume preview headings -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <!-- ============================================================
+         APP HEADER
+         ============================================================ -->
+    <header class="app-header" aria-label="Application header">
+      <div class="header-inner">
+        <div class="logo">
+          <span class="logo-icon" aria-hidden="true">📄</span>
+          <span class="logo-text">ResumeBuilder</span>
+        </div>
+        <!-- Download button lives here for visual prominence; 
+             the click handler is in app.js (validateAndPrint) -->
+        <button
+          id="btn-download"
+          class="btn btn-primary"
+          aria-label="Download resume as PDF"
+        >
+          <span class="btn-icon" aria-hidden="true">⬇</span>
+          Download PDF
+        </button>
+      </div>
+    </header>
+
+    <!-- ============================================================
+         MAIN LAYOUT: two-column grid (form | preview)
+         ============================================================ -->
+    <main class="app-layout" id="main-content">
+
+      <!-- ──────────────────────────────────────────────
+           LEFT PANEL — FORM / EDITOR
+           ────────────────────────────────────────────── -->
+      <aside class="panel panel-form" aria-label="Resume editor form">
+
+        <!-- ── SECTION: Personal Info ── -->
+        <section class="form-section" aria-labelledby="section-personal">
+          <h2 class="section-title" id="section-personal">
+            <span class="section-icon" aria-hidden="true">👤</span>
+            Personal Info
+          </h2>
+
+          <!-- Full Name -->
+          <div class="field-group">
+            <label for="input-name" class="field-label">
+              Full Name <span class="required" aria-label="required">*</span>
+            </label>
+            <input
+              type="text"
+              id="input-name"
+              class="field-input"
+              placeholder="e.g. Atharva Yadav"
+              autocomplete="name"
+            />
+            <!-- Inline validation error — hidden by default, shown by JS -->
+            <span class="field-error" id="error-name" role="alert" aria-live="polite"></span>
+          </div>
+
+          <!-- Email -->
+          <div class="field-group">
+            <label for="input-email" class="field-label">
+              Email <span class="required" aria-label="required">*</span>
+            </label>
+            <input
+              type="email"
+              id="input-email"
+              class="field-input"
+              placeholder="you@example.com"
+              autocomplete="email"
+            />
+            <span class="field-error" id="error-email" role="alert" aria-live="polite"></span>
+          </div>
+
+          <!-- Phone -->
+          <div class="field-group">
+            <label for="input-phone" class="field-label">Phone</label>
+            <input
+              type="tel"
+              id="input-phone"
+              class="field-input"
+              placeholder="+91 98765 43210"
+              autocomplete="tel"
+            />
+          </div>
+
+          <!-- Summary / Objective -->
+          <div class="field-group">
+            <label for="input-summary" class="field-label">Summary / Objective</label>
+            <textarea
+              id="input-summary"
+              class="field-input field-textarea"
+              placeholder="A brief 2–3 line overview of your professional profile..."
+              rows="4"
+            ></textarea>
+          </div>
+
+          <!-- Skills -->
+          <div class="field-group">
+            <label for="input-skills" class="field-label">Skills</label>
+            <input
+              type="text"
+              id="input-skills"
+              class="field-input"
+              placeholder="JavaScript, CSS, Python, React…"
+            />
+            <span class="field-hint">Separate skills with commas</span>
+          </div>
+        </section>
+
+        <!-- ── SECTION: Experience ── -->
+        <section class="form-section" aria-labelledby="section-experience">
+          <h2 class="section-title" id="section-experience">
+            <span class="section-icon" aria-hidden="true">💼</span>
+            Experience
+          </h2>
+
+          <!-- Dynamic experience entries are injected here by JS -->
+          <div id="experience-entries" class="dynamic-entries"></div>
+
+          <button
+            id="btn-add-experience"
+            class="btn btn-outline btn-add"
+            aria-label="Add a new experience entry"
+          >
+            <span aria-hidden="true">+</span> Add Experience
+          </button>
+        </section>
+
+        <!-- ── SECTION: Education ── -->
+        <section class="form-section" aria-labelledby="section-education">
+          <h2 class="section-title" id="section-education">
+            <span class="section-icon" aria-hidden="true">🎓</span>
+            Education
+          </h2>
+
+          <!-- Dynamic education entries are injected here by JS -->
+          <div id="education-entries" class="dynamic-entries"></div>
+
+          <button
+            id="btn-add-education"
+            class="btn btn-outline btn-add"
+            aria-label="Add a new education entry"
+          >
+            <span aria-hidden="true">+</span> Add Education
+          </button>
+        </section>
+
+      </aside>
+
+      <!-- ──────────────────────────────────────────────
+           RIGHT PANEL — LIVE PREVIEW
+           ────────────────────────────────────────────── -->
+      <section
+        class="panel panel-preview"
+        id="resume-preview"
+        aria-label="Live resume preview"
+        aria-live="polite"
+        aria-atomic="true"
+      >
+        <!-- Preview content is fully controlled and re-rendered by JS -->
+        <!-- See renderPreview() in app.js -->
+      </section>
+
+    </main>
+
+    <!-- app.js is deferred so the DOM is ready when it executes -->
+    <script src="app.js"></script>
+  </body>
+</html>

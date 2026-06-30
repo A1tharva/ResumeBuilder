@@ -1,0 +1,687 @@
+/* ============================================================
+   RESUME BUILDER — style.css
+   ============================================================
+   Table of Contents:
+   1. Design Tokens (CSS Variables)
+   2. Reset & Base
+   3. App Header
+   4. Main Layout (two-column)
+   5. Form Panel
+      5a. Section titles
+      5b. Field groups (label, input, error, hint)
+      5c. Dynamic entry cards
+      5d. Buttons
+   6. Preview Panel (the rendered resume)
+      6a. Resume header block
+      6b. Resume section blocks
+      6c. Skills chips
+      6d. Experience & Education items
+   7. Animations & Micro-interactions
+   8. @media print  ← key for PDF export
+   ============================================================ */
+
+
+/* ──────────────────────────────────────────────────────────
+   1. DESIGN TOKENS
+   ────────────────────────────────────────────────────────── */
+:root {
+  /* Color palette */
+  --clr-bg:          #0f1117;        /* page background */
+  --clr-surface:     #1a1d27;        /* panel background */
+  --clr-surface-2:   #22263a;        /* card / entry background */
+  --clr-border:      #2e3350;        /* subtle border */
+  --clr-accent:      #6c63ff;        /* primary purple accent */
+  --clr-accent-2:    #a78bfa;        /* lighter accent for hover */
+  --clr-accent-glow: rgba(108, 99, 255, 0.25);
+  --clr-text:        #e2e8f0;        /* main text */
+  --clr-text-muted:  #8892aa;        /* muted / hint text */
+  --clr-error:       #f87171;        /* validation error */
+  --clr-success:     #4ade80;
+
+  /* Resume preview uses light theme so it looks like a paper doc */
+  --resume-bg:       #ffffff;
+  --resume-text:     #1a202c;
+  --resume-muted:    #4a5568;
+  --resume-border:   #cbd5e0;
+  --resume-accent:   #4f46e5;        /* headings / accent line */
+
+  /* Typography */
+  --font-ui:         'Inter', system-ui, sans-serif;
+  --font-resume:     'Lora', Georgia, serif;
+
+  /* Spacing */
+  --space-xs:  4px;
+  --space-sm:  8px;
+  --space-md:  16px;
+  --space-lg:  24px;
+  --space-xl:  32px;
+  --space-2xl: 48px;
+
+  /* Borders / Radii */
+  --radius-sm:  6px;
+  --radius-md:  12px;
+  --radius-lg:  16px;
+
+  /* Transitions */
+  --transition: 0.2s ease;
+}
+
+
+/* ──────────────────────────────────────────────────────────
+   2. RESET & BASE
+   ────────────────────────────────────────────────────────── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-ui);
+  background-color: var(--clr-bg);
+  color: var(--clr-text);
+  min-height: 100vh;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Visually-hidden utility (for screen readers) */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+
+/* ──────────────────────────────────────────────────────────
+   3. APP HEADER
+   ────────────────────────────────────────────────────────── */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(15, 17, 23, 0.85);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--clr-border);
+}
+
+.header-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: var(--space-md) var(--space-xl);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.logo-icon {
+  font-size: 1.4rem;
+}
+
+.logo-text {
+  font-size: 1.2rem;
+  font-weight: 700;
+  background: linear-gradient(135deg, #a78bfa, #6c63ff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  letter-spacing: -0.5px;
+}
+
+
+/* ──────────────────────────────────────────────────────────
+   4. MAIN LAYOUT
+   ────────────────────────────────────────────────────────── */
+.app-layout {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: var(--space-xl);
+  display: grid;
+  grid-template-columns: 420px 1fr;
+  gap: var(--space-xl);
+  align-items: start;
+}
+
+/* Panels share base styling */
+.panel {
+  background: var(--clr-surface);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+/* Make the form panel scrollable independently */
+.panel-form {
+  position: sticky;
+  top: 80px;             /* clears the sticky header */
+  max-height: calc(100vh - 100px);
+  overflow-y: auto;
+  padding: var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  scrollbar-width: thin;
+  scrollbar-color: var(--clr-border) transparent;
+}
+
+.panel-form::-webkit-scrollbar {
+  width: 5px;
+}
+.panel-form::-webkit-scrollbar-track { background: transparent; }
+.panel-form::-webkit-scrollbar-thumb {
+  background: var(--clr-border);
+  border-radius: 10px;
+}
+
+/* Preview panel — mimics a sheet of paper */
+.panel-preview {
+  background: var(--resume-bg);
+  border-radius: var(--radius-lg);
+  padding: var(--space-2xl);
+  color: var(--resume-text);
+  font-family: var(--font-ui);
+  line-height: 1.7;
+  min-height: 600px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5), 0 0 0 1px var(--clr-border);
+}
+
+
+/* ──────────────────────────────────────────────────────────
+   5. FORM PANEL INTERNALS
+   ────────────────────────────────────────────────────────── */
+
+/* ── 5a. Section Titles ── */
+.form-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.section-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--clr-accent-2);
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding-bottom: var(--space-sm);
+  border-bottom: 1px solid var(--clr-border);
+}
+
+.section-icon {
+  font-size: 1rem;
+}
+
+/* ── 5b. Field Groups ── */
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.field-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--clr-text-muted);
+  letter-spacing: 0.3px;
+}
+
+.required {
+  color: var(--clr-error);
+  margin-left: 2px;
+}
+
+.field-input {
+  background: var(--clr-surface-2);
+  border: 1.5px solid var(--clr-border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  color: var(--clr-text);
+  font-family: var(--font-ui);
+  font-size: 0.875rem;
+  transition: border-color var(--transition), box-shadow var(--transition);
+  width: 100%;
+  outline: none;
+}
+
+.field-input::placeholder {
+  color: var(--clr-text-muted);
+  opacity: 0.7;
+}
+
+.field-input:focus {
+  border-color: var(--clr-accent);
+  box-shadow: 0 0 0 3px var(--clr-accent-glow);
+}
+
+/* Input error state */
+.field-input.input-error {
+  border-color: var(--clr-error);
+  box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.2);
+}
+
+.field-textarea {
+  resize: vertical;
+  min-height: 90px;
+}
+
+.field-error {
+  font-size: 0.75rem;
+  color: var(--clr-error);
+  font-weight: 500;
+  min-height: 1em;      /* reserves space so layout doesn't jump */
+  display: block;
+}
+
+.field-hint {
+  font-size: 0.72rem;
+  color: var(--clr-text-muted);
+}
+
+/* ── 5c. Dynamic Entry Cards ── */
+.dynamic-entries {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+/* Each entry card (experience / education) */
+.entry-card {
+  background: var(--clr-surface-2);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  position: relative;
+  animation: slideIn 0.22s ease;
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.entry-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-xs);
+}
+
+.entry-card-title {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--clr-accent-2);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+/* Small remove button on each card */
+.btn-remove {
+  background: transparent;
+  border: 1px solid var(--clr-border);
+  color: var(--clr-error);
+  font-size: 0.75rem;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background var(--transition), border-color var(--transition);
+}
+
+.btn-remove:hover {
+  background: rgba(248, 113, 113, 0.12);
+  border-color: var(--clr-error);
+}
+
+/* ── 5d. Buttons ── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  font-family: var(--font-ui);
+  font-size: 0.875rem;
+  font-weight: 600;
+  padding: 10px 20px;
+  border-radius: var(--radius-sm);
+  border: none;
+  cursor: pointer;
+  transition: all var(--transition);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #6c63ff, #a78bfa);
+  color: #fff;
+  box-shadow: 0 4px 15px rgba(108, 99, 255, 0.4);
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(108, 99, 255, 0.55);
+}
+
+.btn-primary:active {
+  transform: translateY(0);
+}
+
+.btn-outline {
+  background: transparent;
+  border: 1.5px dashed var(--clr-accent);
+  color: var(--clr-accent-2);
+}
+
+.btn-outline:hover {
+  background: var(--clr-accent-glow);
+  border-style: solid;
+}
+
+.btn-add {
+  width: 100%;
+  justify-content: center;
+  margin-top: var(--space-xs);
+}
+
+.btn-icon {
+  font-size: 1rem;
+}
+
+
+/* ──────────────────────────────────────────────────────────
+   6. PREVIEW PANEL (rendered resume)
+   ────────────────────────────────────────────────────────── */
+
+/* ── 6a. Resume Header Block ── */
+.resume-header {
+  border-bottom: 3px solid var(--resume-accent);
+  padding-bottom: var(--space-lg);
+  margin-bottom: var(--space-lg);
+}
+
+.resume-name {
+  font-family: var(--font-resume);
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--resume-text);
+  letter-spacing: -0.5px;
+  line-height: 1.2;
+}
+
+.resume-contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  margin-top: var(--space-sm);
+  font-size: 0.85rem;
+  color: var(--resume-muted);
+}
+
+.resume-contact-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* ── 6b. Resume Section Blocks ── */
+.resume-section {
+  margin-bottom: var(--space-lg);
+}
+
+.resume-section-title {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--resume-accent);
+  margin-bottom: var(--space-sm);
+  padding-bottom: 4px;
+  border-bottom: 1.5px solid var(--resume-border);
+}
+
+.resume-body-text {
+  font-size: 0.9rem;
+  color: var(--resume-text);
+  line-height: 1.75;
+}
+
+/* ── 6c. Skills chips ── */
+.skills-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  list-style: none;
+}
+
+.skill-chip {
+  background: #eef2ff;
+  color: var(--resume-accent);
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid #c7d2fe;
+}
+
+/* ── 6d. Experience & Education items ── */
+.resume-entry {
+  margin-bottom: var(--space-md);
+  padding-bottom: var(--space-md);
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.resume-entry:last-child {
+  border-bottom: none;
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+
+.resume-entry-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.resume-entry-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--resume-text);
+}
+
+.resume-entry-duration {
+  font-size: 0.8rem;
+  color: var(--resume-muted);
+  font-style: italic;
+}
+
+.resume-entry-subtitle {
+  font-size: 0.85rem;
+  color: var(--resume-accent);
+  font-weight: 600;
+  margin-top: 2px;
+}
+
+.resume-entry-desc {
+  font-size: 0.875rem;
+  color: var(--resume-text);
+  margin-top: var(--space-xs);
+  line-height: 1.7;
+}
+
+/* Empty state placeholder */
+.preview-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+  gap: var(--space-md);
+  opacity: 0.4;
+}
+
+.preview-placeholder-icon {
+  font-size: 3rem;
+}
+
+.preview-placeholder-text {
+  font-size: 0.95rem;
+  color: var(--resume-muted);
+  text-align: center;
+}
+
+
+/* ──────────────────────────────────────────────────────────
+   7. ANIMATIONS & MICRO-INTERACTIONS
+   ────────────────────────────────────────────────────────── */
+
+/* Pulse glow on the download button when form is valid */
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 4px 15px rgba(108, 99, 255, 0.4); }
+  50%       { box-shadow: 0 4px 30px rgba(108, 99, 255, 0.75); }
+}
+
+.btn-primary.ready {
+  animation: pulseGlow 2s ease-in-out infinite;
+}
+
+/* Shake animation for validation failure */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%       { transform: translateX(-6px); }
+  40%       { transform: translateX(6px); }
+  60%       { transform: translateX(-4px); }
+  80%       { transform: translateX(4px); }
+}
+
+.shake {
+  animation: shake 0.35s ease;
+}
+
+/* Fade-in for preview sections */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.resume-section,
+.resume-header {
+  animation: fadeIn 0.3s ease;
+}
+
+
+/* ──────────────────────────────────────────────────────────
+   8. @MEDIA PRINT
+   The goal: hide everything except #resume-preview, 
+   which must look like a clean A4 document.
+   ────────────────────────────────────────────────────────── */
+@media print {
+
+  /* Reset body so the preview fills the page cleanly */
+  body {
+    background: #fff !important;
+    margin: 0;
+    padding: 0;
+    font-family: 'Inter', sans-serif;
+  }
+
+  /* Hide the editor, header, and all UI chrome */
+  .app-header,
+  .panel-form {
+    display: none !important;
+  }
+
+  /* Make the preview fill the whole page */
+  .app-layout {
+    display: block !important;
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .panel-preview {
+    box-shadow: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+    padding: 20mm 25mm !important;  /* standard page margins */
+    background: #fff !important;
+    min-height: unset !important;
+    page-break-inside: avoid;
+  }
+
+  /* Ensure resume accent colors print correctly */
+  .resume-name {
+    color: #1a202c !important;
+  }
+
+  .resume-section-title {
+    color: #4f46e5 !important;
+    border-color: #cbd5e0 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .skill-chip {
+    background: #eef2ff !important;
+    color: #4f46e5 !important;
+    border-color: #c7d2fe !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Avoid breaking entries across pages */
+  .resume-entry,
+  .resume-section {
+    page-break-inside: avoid;
+  }
+}
+
+
+/* ──────────────────────────────────────────────────────────
+   RESPONSIVE LAYOUT
+   On narrow screens, stack form above preview
+   ────────────────────────────────────────────────────────── */
+@media (max-width: 900px) {
+  .app-layout {
+    grid-template-columns: 1fr;
+    padding: var(--space-md);
+  }
+
+  .panel-form {
+    position: static;
+    max-height: none;
+  }
+
+  .header-inner {
+    padding: var(--space-md);
+  }
+
+  .logo-text {
+    font-size: 1rem;
+  }
+}
